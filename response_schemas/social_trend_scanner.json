@@ -1,0 +1,67 @@
+{
+  "agent_name": "Social Trend Scanner",
+  "agent_id": "6998a276fc075eb63c125f75",
+  "agent_type": "json",
+  "accessor": "json",
+  "has_module_outputs": false,
+  "response_schema": {
+    "type": "json_schema",
+    "json_schema": {
+      "name": "SocialTrendScannerResponse",
+      "strict": true,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "scan_date": { "type": "string" },
+          "platforms_scanned": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "trends": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "trend_name": { "type": "string" },
+                "hashtags": { "type": "array", "items": { "type": "string" } },
+                "platforms": { "type": "array", "items": { "type": "string" } },
+                "key_creators": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": { "type": "string" },
+                      "platform": { "type": "string" },
+                      "follower_count": { "type": "string" }
+                    },
+                    "required": ["name", "platform", "follower_count"],
+                    "additionalProperties": false
+                  }
+                },
+                "engagement_metrics": {
+                  "type": "object",
+                  "properties": {
+                    "total_views": { "type": "string" },
+                    "total_likes": { "type": "string" },
+                    "total_shares": { "type": "string" }
+                  },
+                  "required": ["total_views", "total_likes", "total_shares"],
+                  "additionalProperties": false
+                },
+                "growth_velocity_percent": { "type": "number" },
+                "key_products": { "type": "array", "items": { "type": "string" } },
+                "key_ingredients": { "type": "array", "items": { "type": "string" } },
+                "content_format": { "type": "string" },
+                "target_demographic": { "type": "string" }
+              },
+              "required": ["trend_name", "hashtags", "platforms", "key_creators", "engagement_metrics", "growth_velocity_percent", "key_products", "key_ingredients", "content_format", "target_demographic"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["scan_date", "platforms_scanned", "trends"],
+        "additionalProperties": false
+      }
+    }
+  }
+}

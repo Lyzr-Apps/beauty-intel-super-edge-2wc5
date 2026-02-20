@@ -1,0 +1,58 @@
+{
+  "agent_name": "E-Commerce Trend Tracker",
+  "agent_id": "6998a277e93837bc5486dfe0",
+  "agent_type": "json",
+  "accessor": "json",
+  "has_module_outputs": false,
+  "response_schema": {
+    "type": "json_schema",
+    "json_schema": {
+      "name": "ECommerceTrendTrackerResponse",
+      "strict": true,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "scan_date": { "type": "string" },
+          "platforms_scanned": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "trends": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "trend_name": { "type": "string" },
+                "category": { "type": "string" },
+                "top_products": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "product_name": { "type": "string" },
+                      "brand": { "type": "string" },
+                      "price": { "type": "string" },
+                      "platform": { "type": "string" },
+                      "rating": { "type": "string" }
+                    },
+                    "required": ["product_name", "brand", "price", "platform", "rating"],
+                    "additionalProperties": false
+                  }
+                },
+                "key_ingredients": { "type": "array", "items": { "type": "string" } },
+                "growth_velocity_percent": { "type": "number" },
+                "price_range": { "type": "string" },
+                "sales_velocity": { "type": "string" },
+                "consumer_sentiment": { "type": "string" }
+              },
+              "required": ["trend_name", "category", "top_products", "key_ingredients", "growth_velocity_percent", "price_range", "sales_velocity", "consumer_sentiment"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["scan_date", "platforms_scanned", "trends"],
+        "additionalProperties": false
+      }
+    }
+  }
+}

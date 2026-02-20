@@ -1,0 +1,30 @@
+{
+  "agent_name": "Google Sheets Export Agent",
+  "agent_id": "6998a2ab44e76e643b8ffa98",
+  "agent_type": "json",
+  "accessor": "json",
+  "has_module_outputs": false,
+  "has_tools": true,
+  "tools": ["GOOGLESHEETS"],
+  "response_schema": {
+    "type": "json_schema",
+    "json_schema": {
+      "name": "GoogleSheetsExportResponse",
+      "strict": true,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "export_status": { "type": "string" },
+          "sheet_name": { "type": "string" },
+          "rows_written": { "type": "number" },
+          "sheet_url": { "type": "string" },
+          "export_date": { "type": "string" },
+          "columns_exported": { "type": "array", "items": { "type": "string" } },
+          "message": { "type": "string" }
+        },
+        "required": ["export_status", "sheet_name", "rows_written", "sheet_url", "export_date", "columns_exported", "message"],
+        "additionalProperties": false
+      }
+    }
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "project": "BeautyPulse Daily Beauty Trend Intelligence Dashboard",
+  "created_at": "2026-02-20",
+  "agents": {
+    "social_trend_scanner": {
+      "agent_id": "6998a276fc075eb63c125f75",
+      "name": "Social Trend Scanner",
+      "type": "sub-agent",
+      "parent": "6998a29a6efcafc478c435f7",
+      "model": "gpt-4.1",
+      "provider": "openai",
+      "temperature": 0.3,
+      "top_p": 1
+    },
+    "ecommerce_trend_tracker": {
+      "agent_id": "6998a277e93837bc5486dfe0",
+      "name": "E-Commerce Trend Tracker",
+      "type": "sub-agent",
+      "parent": "6998a29a6efcafc478c435f7",
+      "model": "gpt-4.1",
+      "provider": "openai",
+      "temperature": 0.3,
+      "top_p": 1
+    },
+    "search_trend_analyzer": {
+      "agent_id": "6998a2776efcafc478c435f1",
+      "name": "Search Trend Analyzer",
+      "type": "sub-agent",
+      "parent": "6998a29a6efcafc478c435f7",
+      "model": "gpt-4.1",
+      "provider": "openai",
+      "temperature": 0.3,
+      "top_p": 1
+    },
+    "trend_intelligence_coordinator": {
+      "agent_id": "6998a29a6efcafc478c435f7",
+      "name": "Trend Intelligence Coordinator",
+      "type": "manager",
+      "managed_agent_ids": [
+        "6998a276fc075eb63c125f75",
+        "6998a277e93837bc5486dfe0",
+        "6998a2776efcafc478c435f1"
+      ],
+      "model": "gpt-4.1",
+      "provider": "openai",
+      "temperature": 0.3,
+      "top_p": 1
+    },
+    "google_sheets_export": {
+      "agent_id": "6998a2ab44e76e643b8ffa98",
+      "name": "Google Sheets Export Agent",
+      "type": "independent",
+      "model": "gpt-4.1",
+      "provider": "openai",
+      "temperature": 0.2,
+      "top_p": 1,
+      "tools": ["GOOGLESHEETS_BATCH_UPDATE", "GOOGLESHEETS_GET_SPREADSHEET_INFO", "GOOGLESHEETS_CREATE_GOOGLE_SHEET1"]
+    }
+  },
+  "schedules": {
+    "daily_trend_scan": {
+      "schedule_id": "6998a2b3399dfadeac37d220",
+      "agent_id": "6998a29a6efcafc478c435f7",
+      "cron_expression": "0 7 * * *",
+      "timezone": "America/New_York",
+      "is_active": true,
+      "next_run_time": "2026-02-21T07:00:00-05:00",
+      "message": "Run the daily beauty trend intelligence scan. Dispatch all sub-agents to scan social media, e-commerce, and search trends. Aggregate, deduplicate, and rank the top 20 rising beauty trends. Produce the full daily trend intelligence report.",
+      "max_retries": 2,
+      "retry_delay": 300
+    }
+  },
+  "workflow": {
+    "pattern": "manager-subagent + independent",
+    "flow": "Input -> Trend Intelligence Coordinator -> [Social Trend Scanner, E-Commerce Trend Tracker, Search Trend Analyzer] -> Trend Intelligence Coordinator -> Google Sheets Export Agent -> Output"
+  }
+}

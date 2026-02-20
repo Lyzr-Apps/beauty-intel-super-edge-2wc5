@@ -1,0 +1,45 @@
+{
+  "agent_name": "Search Trend Analyzer",
+  "agent_id": "6998a2776efcafc478c435f1",
+  "agent_type": "json",
+  "accessor": "json",
+  "has_module_outputs": false,
+  "response_schema": {
+    "type": "json_schema",
+    "json_schema": {
+      "name": "SearchTrendAnalyzerResponse",
+      "strict": true,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "scan_date": { "type": "string" },
+          "data_sources": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "trends": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "search_term": { "type": "string" },
+                "growth_velocity_percent": { "type": "number" },
+                "search_volume_level": { "type": "string" },
+                "related_terms": { "type": "array", "items": { "type": "string" } },
+                "geographic_hotspots": { "type": "array", "items": { "type": "string" } },
+                "trend_type": { "type": "string" },
+                "related_products": { "type": "array", "items": { "type": "string" } },
+                "related_ingredients": { "type": "array", "items": { "type": "string" } },
+                "category": { "type": "string" }
+              },
+              "required": ["search_term", "growth_velocity_percent", "search_volume_level", "related_terms", "geographic_hotspots", "trend_type", "related_products", "related_ingredients", "category"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["scan_date", "data_sources", "trends"],
+        "additionalProperties": false
+      }
+    }
+  }
+}

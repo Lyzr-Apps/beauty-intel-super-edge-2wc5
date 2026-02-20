@@ -1,0 +1,112 @@
+{
+  "agent_name": "Trend Intelligence Coordinator",
+  "agent_id": "6998a29a6efcafc478c435f7",
+  "description": "Coordinates all three research sub-agents, deduplicates findings, ranks the top 20 trends by growth velocity, and produces the final structured daily report",
+  "agent_type": "json",
+  "accessor": "result",
+  "auto_generated": true,
+  "response_schema": {
+    "report_date": "string",
+    "report_title": "string",
+    "executive_summary": "string",
+    "total_sources_analyzed": "number",
+    "top_trends": [
+      {
+        "rank": "number",
+        "trend_name": "string",
+        "growth_score": "number",
+        "source_signals": [
+          "string"
+        ],
+        "key_creators": [
+          {
+            "name": "string",
+            "platform": "string",
+            "follower_count": "string"
+          }
+        ],
+        "core_products": [
+          "string"
+        ],
+        "key_ingredients": [
+          "string"
+        ],
+        "category": "string",
+        "target_demographic": "string",
+        "strategic_insight": "string",
+        "platforms": [
+          "string"
+        ],
+        "engagement_summary": "string"
+      }
+    ],
+    "ingredient_spotlight": [
+      {
+        "ingredient": "string",
+        "mention_count": "number",
+        "associated_trends": [
+          "string"
+        ]
+      }
+    ],
+    "category_breakdown": [
+      {
+        "category": "string",
+        "trend_count": "number",
+        "avg_growth_score": "number"
+      }
+    ]
+  },
+  "example_response": {
+    "report_date": "sample string",
+    "report_title": "sample string",
+    "executive_summary": "sample string",
+    "total_sources_analyzed": 0,
+    "top_trends": [
+      {
+        "rank": 0,
+        "trend_name": "sample string",
+        "growth_score": 0,
+        "source_signals": [
+          "sample string"
+        ],
+        "key_creators": [
+          {
+            "name": "sample string",
+            "platform": "sample string",
+            "follower_count": "sample string"
+          }
+        ],
+        "core_products": [
+          "sample string"
+        ],
+        "key_ingredients": [
+          "sample string"
+        ],
+        "category": "sample string",
+        "target_demographic": "sample string",
+        "strategic_insight": "sample string",
+        "platforms": [
+          "sample string"
+        ],
+        "engagement_summary": "sample string"
+      }
+    ],
+    "ingredient_spotlight": [
+      {
+        "ingredient": "sample string",
+        "mention_count": 0,
+        "associated_trends": [
+          "sample string"
+        ]
+      }
+    ],
+    "category_breakdown": [
+      {
+        "category": "sample string",
+        "trend_count": 0,
+        "avg_growth_score": 0
+      }
+    ]
+  }
+}

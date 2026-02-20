@@ -1,0 +1,94 @@
+{
+  "agent_name": "Trend Intelligence Coordinator",
+  "agent_id": "6998a29a6efcafc478c435f7",
+  "agent_type": "json",
+  "accessor": "json",
+  "has_module_outputs": false,
+  "is_manager": true,
+  "managed_agent_ids": [
+    "6998a276fc075eb63c125f75",
+    "6998a277e93837bc5486dfe0",
+    "6998a2776efcafc478c435f1"
+  ],
+  "response_schema": {
+    "type": "json_schema",
+    "json_schema": {
+      "name": "TrendIntelligenceReport",
+      "strict": true,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "report_date": { "type": "string" },
+          "report_title": { "type": "string" },
+          "executive_summary": { "type": "string" },
+          "total_sources_analyzed": { "type": "number" },
+          "top_trends": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rank": { "type": "number" },
+                "trend_name": { "type": "string" },
+                "growth_score": { "type": "number" },
+                "source_signals": {
+                  "type": "array",
+                  "items": { "type": "string" }
+                },
+                "key_creators": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": { "type": "string" },
+                      "platform": { "type": "string" },
+                      "follower_count": { "type": "string" }
+                    },
+                    "required": ["name", "platform", "follower_count"],
+                    "additionalProperties": false
+                  }
+                },
+                "core_products": { "type": "array", "items": { "type": "string" } },
+                "key_ingredients": { "type": "array", "items": { "type": "string" } },
+                "category": { "type": "string" },
+                "target_demographic": { "type": "string" },
+                "strategic_insight": { "type": "string" },
+                "platforms": { "type": "array", "items": { "type": "string" } },
+                "engagement_summary": { "type": "string" }
+              },
+              "required": ["rank", "trend_name", "growth_score", "source_signals", "key_creators", "core_products", "key_ingredients", "category", "target_demographic", "strategic_insight", "platforms", "engagement_summary"],
+              "additionalProperties": false
+            }
+          },
+          "ingredient_spotlight": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "ingredient": { "type": "string" },
+                "mention_count": { "type": "number" },
+                "associated_trends": { "type": "array", "items": { "type": "string" } }
+              },
+              "required": ["ingredient", "mention_count", "associated_trends"],
+              "additionalProperties": false
+            }
+          },
+          "category_breakdown": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "category": { "type": "string" },
+                "trend_count": { "type": "number" },
+                "avg_growth_score": { "type": "number" }
+              },
+              "required": ["category", "trend_count", "avg_growth_score"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["report_date", "report_title", "executive_summary", "total_sources_analyzed", "top_trends", "ingredient_spotlight", "category_breakdown"],
+        "additionalProperties": false
+      }
+    }
+  }
+}
