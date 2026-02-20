@@ -30,6 +30,7 @@
                 "rank": { "type": "number" },
                 "trend_name": { "type": "string" },
                 "growth_score": { "type": "number" },
+                "growth_velocity": { "type": "string" },
                 "source_signals": {
                   "type": "array",
                   "items": { "type": "string" }
@@ -55,7 +56,7 @@
                 "platforms": { "type": "array", "items": { "type": "string" } },
                 "engagement_summary": { "type": "string" }
               },
-              "required": ["rank", "trend_name", "growth_score", "source_signals", "key_creators", "core_products", "key_ingredients", "category", "target_demographic", "strategic_insight", "platforms", "engagement_summary"],
+              "required": ["rank", "trend_name", "growth_score", "growth_velocity", "source_signals", "key_creators", "core_products", "key_ingredients", "category", "target_demographic", "strategic_insight", "platforms", "engagement_summary"],
               "additionalProperties": false
             }
           },

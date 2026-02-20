@@ -46,16 +46,7 @@
       "temperature": 0.3,
       "top_p": 1
     },
-    "google_sheets_export": {
-      "agent_id": "6998a2ab44e76e643b8ffa98",
-      "name": "Google Sheets Export Agent",
-      "type": "independent",
-      "model": "gpt-4.1",
-      "provider": "openai",
-      "temperature": 0.2,
-      "top_p": 1,
-      "tools": ["GOOGLESHEETS_BATCH_UPDATE", "GOOGLESHEETS_GET_SPREADSHEET_INFO", "GOOGLESHEETS_CREATE_GOOGLE_SHEET1"]
-    }
+    "_google_sheets_export_removed": true
   },
   "schedules": {
     "daily_trend_scan": {
@@ -71,7 +62,7 @@
     }
   },
   "workflow": {
-    "pattern": "manager-subagent + independent",
-    "flow": "Input -> Trend Intelligence Coordinator -> [Social Trend Scanner, E-Commerce Trend Tracker, Search Trend Analyzer] -> Trend Intelligence Coordinator -> Google Sheets Export Agent -> Output"
+    "pattern": "manager-subagent",
+    "flow": "Input -> Trend Intelligence Coordinator -> [Social Trend Scanner, E-Commerce Trend Tracker, Search Trend Analyzer] -> Trend Intelligence Coordinator -> Output"
   }
 }

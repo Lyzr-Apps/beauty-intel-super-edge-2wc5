@@ -5,7 +5,7 @@ import { callAIAgent } from '@/lib/aiAgent'
 import parseLLMJson from '@/lib/jsonParser'
 import { listSchedules, pauseSchedule, resumeSchedule, cronToHuman, getScheduleLogs, triggerScheduleNow } from '@/lib/scheduler'
 import type { Schedule, ExecutionLog } from '@/lib/scheduler'
-import { FiPlay, FiPause, FiDownload, FiClock, FiTrendingUp, FiSearch, FiShoppingBag, FiUsers, FiExternalLink, FiRefreshCw, FiChevronDown, FiChevronUp, FiCalendar, FiCheckCircle, FiAlertCircle, FiActivity, FiTarget, FiBarChart2, FiGlobe, FiPackage, FiDroplet, FiGrid, FiList, FiChevronRight } from 'react-icons/fi'
+import { FiPlay, FiPause, FiClock, FiTrendingUp, FiSearch, FiShoppingBag, FiUsers, FiRefreshCw, FiChevronDown, FiChevronUp, FiCalendar, FiCheckCircle, FiAlertCircle, FiActivity, FiTarget, FiBarChart2, FiGlobe, FiPackage, FiDroplet, FiGrid, FiList, FiChevronRight } from 'react-icons/fi'
 
 // =====================================================================
 // TypeScript Interfaces
@@ -21,6 +21,7 @@ interface Trend {
   rank: number
   trend_name: string
   growth_score: number
+  growth_velocity?: string
   source_signals: string[]
   key_creators: Creator[]
   core_products: string[]
@@ -54,16 +55,6 @@ interface TrendReport {
   category_breakdown: CategoryBreakdown[]
 }
 
-interface ExportResult {
-  export_status: string
-  sheet_name: string
-  rows_written: number
-  sheet_url: string
-  export_date: string
-  columns_exported: string[]
-  message: string
-}
-
 // =====================================================================
 // Agent IDs
 // =====================================================================
@@ -73,7 +64,6 @@ const AGENT_IDS = {
   socialScanner: '6998a276fc075eb63c125f75',
   ecommerceTracker: '6998a277e93837bc5486dfe0',
   searchAnalyzer: '6998a2776efcafc478c435f1',
-  sheetsExport: '6998a2ab44e76e643b8ffa98',
 }
 
 const SCHEDULE_ID = '6998a2b3399dfadeac37d220'
@@ -117,11 +107,11 @@ const SAMPLE_REPORT: TrendReport = {
   executive_summary: 'Today\'s beauty landscape is dominated by the resurgence of **skin barrier repair** routines, with ceramide-based products seeing a 340% growth spike across TikTok and Instagram. The **cold-pressed peptide** movement continues to gain momentum on e-commerce platforms, with Sephora and Ulta both featuring dedicated landing pages. Search data reveals a sharp uptick in queries for **fermented skincare** and **probiotic beauty**, indicating a shift toward microbiome-conscious formulations. Additionally, **lip staining techniques** from Korean beauty influencers are driving unprecedented engagement, with tutorial views surpassing 45M this week alone.',
   total_sources_analyzed: 847,
   top_trends: [
-    { rank: 1, trend_name: 'Skin Barrier Repair Renaissance', growth_score: 94, source_signals: ['TikTok', 'Instagram', 'Sephora', 'Google Trends'], key_creators: [{ name: 'Dr. Shereene Idriss', platform: 'YouTube', follower_count: '1.2M' }, { name: 'Hyram Yarbro', platform: 'TikTok', follower_count: '6.8M' }], core_products: ['CeraVe Moisturizing Cream', 'Dr. Jart+ Ceramidin', 'COSRX Balancium'], key_ingredients: ['Ceramides', 'Cholesterol', 'Fatty Acids'], category: 'Skincare', target_demographic: 'Gen Z & Millennials, 18-34', strategic_insight: 'Brands should emphasize barrier-repair claims and ceramide content in marketing. Consider launching barrier-focused product lines.', platforms: ['TikTok', 'Instagram', 'YouTube'], engagement_summary: '12.4M views, 890K likes, 45K saves across platforms this week' },
-    { rank: 2, trend_name: 'Cold-Pressed Peptide Serums', growth_score: 89, source_signals: ['Instagram', 'Sephora', 'Ulta', 'Pinterest'], key_creators: [{ name: 'Susan Yara', platform: 'YouTube', follower_count: '1.4M' }, { name: 'Skincare by Hyram', platform: 'Instagram', follower_count: '4.5M' }], core_products: ['Drunk Elephant Protini', 'The Ordinary Multi-Peptide', 'Paula\'s Choice Peptide Booster'], key_ingredients: ['Matrixyl', 'Argireline', 'Copper Peptides'], category: 'Skincare', target_demographic: 'Millennials & Gen X, 28-45', strategic_insight: 'Cold-pressed processing claims are resonating. Highlight ingredient purity and processing methods in product storytelling.', platforms: ['Instagram', 'Pinterest', 'YouTube'], engagement_summary: '8.7M views, 620K likes, 32K saves this week' },
-    { rank: 3, trend_name: 'Korean Lip Staining Techniques', growth_score: 87, source_signals: ['TikTok', 'YouTube', 'Reddit'], key_creators: [{ name: 'Pony Syndrome', platform: 'YouTube', follower_count: '5.3M' }, { name: 'Risabae', platform: 'TikTok', follower_count: '3.1M' }], core_products: ['Peripera Ink Velvet', 'Rom&nd Juicy Lasting Tint', 'Etude Dear Darling Tint'], key_ingredients: ['Plant-based pigments', 'Hyaluronic Acid', 'Vitamin E'], category: 'Makeup', target_demographic: 'Gen Z, 16-28', strategic_insight: 'K-beauty lip techniques are driving a shift from traditional lipsticks. Brands should create tutorial content and gradient lip kits.', platforms: ['TikTok', 'YouTube', 'Instagram'], engagement_summary: '45M tutorial views, 3.2M likes, 180K shares this week' },
-    { rank: 4, trend_name: 'Fermented Skincare Revival', growth_score: 82, source_signals: ['Google Trends', 'Pinterest', 'Amazon'], key_creators: [{ name: 'James Welsh', platform: 'YouTube', follower_count: '1.8M' }], core_products: ['SK-II Facial Treatment Essence', 'Missha First Treatment Essence', 'Fresh Kombucha Facial Treatment'], key_ingredients: ['Galactomyces', 'Saccharomyces', 'Lactobacillus'], category: 'Skincare', target_demographic: 'Millennials, 25-40', strategic_insight: 'Fermentation technology in beauty is gaining scientific credibility. Position products with microbiome science messaging.', platforms: ['Pinterest', 'YouTube', 'Amazon'], engagement_summary: '5.2M views, 380K likes across platforms' },
-    { rank: 5, trend_name: 'Probiotic Beauty Movement', growth_score: 78, source_signals: ['Google Trends', 'TikTok', 'Sephora'], key_creators: [{ name: 'Lab Muffin Beauty Science', platform: 'YouTube', follower_count: '900K' }], core_products: ['Tula Skincare Probiotic Line', 'Drunk Elephant B-Hydra', 'Biossance Squalane Probiotic'], key_ingredients: ['Lactobacillus', 'Bifida Ferment', 'Prebiotic Fibers'], category: 'Skincare', target_demographic: 'Health-conscious consumers, 25-45', strategic_insight: 'Consumers are connecting gut health to skin health. Cross-category marketing between supplements and skincare is a major opportunity.', platforms: ['TikTok', 'YouTube', 'Sephora'], engagement_summary: '3.8M views, 290K likes' },
+    { rank: 1, trend_name: 'Skin Barrier Repair Renaissance', growth_score: 94, growth_velocity: 'exploding', source_signals: ['TikTok', 'Instagram', 'Sephora', 'Google Trends'], key_creators: [{ name: 'Dr. Shereene Idriss', platform: 'YouTube', follower_count: '1.2M' }, { name: 'Hyram Yarbro', platform: 'TikTok', follower_count: '6.8M' }, { name: 'Cassandra Bankson', platform: 'YouTube', follower_count: '2.1M' }, { name: 'Charlotte Palermino', platform: 'TikTok', follower_count: '890K' }, { name: 'Dr. Dray', platform: 'YouTube', follower_count: '1.6M' }, { name: 'Skincare with Shani', platform: 'Instagram', follower_count: '520K' }], core_products: ['CeraVe Moisturizing Cream', 'Dr. Jart+ Ceramidin', 'COSRX Balancium'], key_ingredients: ['Ceramides', 'Cholesterol', 'Fatty Acids'], category: 'Skincare', target_demographic: 'Gen Z & Millennials, 18-34', strategic_insight: 'Brands should emphasize barrier-repair claims and ceramide content in marketing. Consider launching barrier-focused product lines.', platforms: ['TikTok', 'Instagram', 'YouTube'], engagement_summary: '12.4M views, 890K likes, 45K saves across platforms this week' },
+    { rank: 2, trend_name: 'Cold-Pressed Peptide Serums', growth_score: 89, growth_velocity: 'exploding', source_signals: ['Instagram', 'Sephora', 'Ulta', 'Pinterest'], key_creators: [{ name: 'Susan Yara', platform: 'YouTube', follower_count: '1.4M' }, { name: 'Skincare by Hyram', platform: 'Instagram', follower_count: '4.5M' }, { name: 'Mixed Makeup', platform: 'YouTube', follower_count: '1.1M' }, { name: 'Doctorly', platform: 'YouTube', follower_count: '750K' }], core_products: ['Drunk Elephant Protini', 'The Ordinary Multi-Peptide', 'Paula\'s Choice Peptide Booster'], key_ingredients: ['Matrixyl', 'Argireline', 'Copper Peptides'], category: 'Skincare', target_demographic: 'Millennials & Gen X, 28-45', strategic_insight: 'Cold-pressed processing claims are resonating. Highlight ingredient purity and processing methods in product storytelling.', platforms: ['Instagram', 'Pinterest', 'YouTube'], engagement_summary: '8.7M views, 620K likes, 32K saves this week' },
+    { rank: 3, trend_name: 'Korean Lip Staining Techniques', growth_score: 87, growth_velocity: 'exploding', source_signals: ['TikTok', 'YouTube', 'Reddit'], key_creators: [{ name: 'Pony Syndrome', platform: 'YouTube', follower_count: '5.3M' }, { name: 'Risabae', platform: 'TikTok', follower_count: '3.1M' }, { name: 'Haley Kim', platform: 'YouTube', follower_count: '680K' }, { name: 'Kinda Cool', platform: 'TikTok', follower_count: '1.2M' }, { name: 'Dear Peachie', platform: 'YouTube', follower_count: '950K' }], core_products: ['Peripera Ink Velvet', 'Rom&nd Juicy Lasting Tint', 'Etude Dear Darling Tint'], key_ingredients: ['Plant-based pigments', 'Hyaluronic Acid', 'Vitamin E'], category: 'Makeup', target_demographic: 'Gen Z, 16-28', strategic_insight: 'K-beauty lip techniques are driving a shift from traditional lipsticks. Brands should create tutorial content and gradient lip kits.', platforms: ['TikTok', 'YouTube', 'Instagram'], engagement_summary: '45M tutorial views, 3.2M likes, 180K shares this week' },
+    { rank: 4, trend_name: 'Fermented Skincare Revival', growth_score: 82, growth_velocity: 'rising', source_signals: ['Google Trends', 'Pinterest', 'Amazon'], key_creators: [{ name: 'James Welsh', platform: 'YouTube', follower_count: '1.8M' }, { name: 'Liah Yoo', platform: 'YouTube', follower_count: '1.5M' }, { name: 'Beauty Within', platform: 'YouTube', follower_count: '2.3M' }], core_products: ['SK-II Facial Treatment Essence', 'Missha First Treatment Essence', 'Fresh Kombucha Facial Treatment'], key_ingredients: ['Galactomyces', 'Saccharomyces', 'Lactobacillus'], category: 'Skincare', target_demographic: 'Millennials, 25-40', strategic_insight: 'Fermentation technology in beauty is gaining scientific credibility. Position products with microbiome science messaging.', platforms: ['Pinterest', 'YouTube', 'Amazon'], engagement_summary: '5.2M views, 380K likes across platforms' },
+    { rank: 5, trend_name: 'Probiotic Beauty Movement', growth_score: 78, growth_velocity: 'rising', source_signals: ['Google Trends', 'TikTok', 'Sephora'], key_creators: [{ name: 'Lab Muffin Beauty Science', platform: 'YouTube', follower_count: '900K' }, { name: 'Gothamista', platform: 'YouTube', follower_count: '1.1M' }], core_products: ['Tula Skincare Probiotic Line', 'Drunk Elephant B-Hydra', 'Biossance Squalane Probiotic'], key_ingredients: ['Lactobacillus', 'Bifida Ferment', 'Prebiotic Fibers'], category: 'Skincare', target_demographic: 'Health-conscious consumers, 25-45', strategic_insight: 'Consumers are connecting gut health to skin health. Cross-category marketing between supplements and skincare is a major opportunity.', platforms: ['TikTok', 'YouTube', 'Sephora'], engagement_summary: '3.8M views, 290K likes' },
   ],
   ingredient_spotlight: [
     { ingredient: 'Ceramides', mention_count: 342, associated_trends: ['Skin Barrier Repair Renaissance', 'Moisturizer Layering Technique'] },
@@ -137,16 +127,6 @@ const SAMPLE_REPORT: TrendReport = {
     { category: 'Body Care', trend_count: 1, avg_growth_score: 62.4 },
     { category: 'Fragrance', trend_count: 1, avg_growth_score: 59.1 },
   ],
-}
-
-const SAMPLE_EXPORT: ExportResult = {
-  export_status: 'success',
-  sheet_name: 'BeautyPulse_2026-02-20',
-  rows_written: 20,
-  sheet_url: 'https://docs.google.com/spreadsheets/d/example',
-  export_date: '2026-02-20T07:15:00Z',
-  columns_exported: ['Date', 'Rank', 'Trend Name', 'Growth Score', 'Category', 'Source Signals', 'Key Creators', 'Core Products', 'Key Ingredients', 'Target Demographic', 'Strategic Insight'],
-  message: 'Successfully exported 20 trends to Google Sheets.',
 }
 
 // =====================================================================
@@ -301,12 +281,31 @@ function StatCard({ icon, label, value }: { icon: React.ReactNode; label: string
   )
 }
 
+function VelocityBadge({ velocity }: { velocity?: string }) {
+  if (!velocity) return null
+  const v = velocity.toLowerCase()
+  let bg = 'hsl(var(--muted))'
+  let fg = 'hsl(var(--muted-fg))'
+  if (v === 'exploding') { bg = 'hsl(var(--chart1))'; fg = '#fff' }
+  else if (v === 'rising') { bg = 'hsl(var(--chart2))'; fg = '#fff' }
+  else { bg = 'hsl(var(--muted))'; fg = 'hsl(var(--muted-fg))' }
+  return (
+    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold uppercase tracking-wider" style={{ background: bg, color: fg }}>
+      {v === 'exploding' && <FiTrendingUp size={10} />}
+      {v === 'rising' && <FiActivity size={10} />}
+      {velocity}
+    </span>
+  )
+}
+
 function TrendRow({ trend, isExpanded, onToggle }: { trend: Trend; isExpanded: boolean; onToggle: () => void }) {
+  const creatorCount = Array.isArray(trend?.key_creators) ? trend.key_creators.length : 0
   return (
     <div className="rounded-lg overflow-hidden mb-2 transition-all duration-200" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}>
       <button onClick={onToggle} className="w-full px-4 py-3 flex items-center gap-4 text-left hover:opacity-90 transition-opacity">
         <span className="text-sm font-bold w-8 text-center tabular-nums" style={{ color: 'hsl(var(--accent))' }}>#{trend.rank}</span>
         <span className="flex-1 text-sm font-medium truncate" style={{ color: 'hsl(var(--fg))' }}>{trend.trend_name}</span>
+        <div className="hidden md:block"><VelocityBadge velocity={trend.growth_velocity} /></div>
         <div className="hidden md:block"><GrowthBar score={trend.growth_score} /></div>
         <span className="hidden lg:inline-block text-xs px-2 py-1 rounded" style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-fg))' }}>{trend.category}</span>
         <div className="hidden md:flex gap-0.5 flex-wrap max-w-[200px]">
@@ -317,20 +316,23 @@ function TrendRow({ trend, isExpanded, onToggle }: { trend: Trend; isExpanded: b
 
       {isExpanded && (
         <div className="px-4 pb-4 pt-1 space-y-4" style={{ borderTop: '1px solid hsl(var(--border))' }}>
-          <div className="md:hidden"><GrowthBar score={trend.growth_score} /></div>
+          <div className="md:hidden flex items-center gap-3 flex-wrap">
+            <GrowthBar score={trend.growth_score} />
+            <VelocityBadge velocity={trend.growth_velocity} />
+          </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {/* Key Creators */}
-            <div>
+            {/* All Creators */}
+            <div className="lg:col-span-2">
               <h5 className="text-xs font-semibold uppercase tracking-wider mb-2 flex items-center gap-1.5" style={{ color: 'hsl(var(--accent))' }}>
-                <FiUsers size={12} /> Key Creators
+                <FiUsers size={12} /> All Creators ({creatorCount})
               </h5>
-              <div className="space-y-1.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                 {Array.isArray(trend?.key_creators) && trend.key_creators.map((c, i) => (
-                  <div key={i} className="text-xs flex items-center gap-2" style={{ color: 'hsl(var(--muted-fg))' }}>
+                  <div key={i} className="text-xs flex items-center gap-2 px-2 py-1 rounded" style={{ background: 'hsl(var(--secondary))', color: 'hsl(var(--muted-fg))' }}>
                     <span className="font-medium" style={{ color: 'hsl(var(--fg))' }}>{c?.name ?? 'Unknown'}</span>
                     <span className="opacity-60">{c?.platform ?? ''}</span>
-                    <span className="opacity-50">{c?.follower_count ?? ''}</span>
+                    <span className="opacity-50 ml-auto">{c?.follower_count ?? ''}</span>
                   </div>
                 ))}
               </div>
@@ -401,6 +403,7 @@ function TrendRow({ trend, isExpanded, onToggle }: { trend: Trend; isExpanded: b
 }
 
 function TrendCard({ trend, onExpand }: { trend: Trend; onExpand: () => void }) {
+  const creatorCount = Array.isArray(trend?.key_creators) ? trend.key_creators.length : 0
   return (
     <div className="rounded-lg p-4 cursor-pointer hover:opacity-90 transition-all duration-200" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }} onClick={onExpand}>
       <div className="flex items-start justify-between mb-3">
@@ -408,12 +411,16 @@ function TrendCard({ trend, onExpand }: { trend: Trend; onExpand: () => void }) 
         <span className="text-xs px-2 py-0.5 rounded" style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-fg))' }}>{trend.category}</span>
       </div>
       <h4 className="text-sm font-semibold mb-2 line-clamp-2" style={{ color: 'hsl(var(--fg))' }}>{trend.trend_name}</h4>
+      <div className="flex items-center gap-2 mb-2">
+        <VelocityBadge velocity={trend.growth_velocity} />
+      </div>
       <GrowthBar score={trend.growth_score} />
       <div className="flex flex-wrap gap-0.5 mt-2">
         {Array.isArray(trend?.source_signals) && trend.source_signals.slice(0, 3).map((s, i) => <PlatformBadge key={i} platform={s} />)}
       </div>
-      <div className="mt-2 flex items-center gap-1 text-xs" style={{ color: 'hsl(var(--muted-fg))' }}>
-        <FiChevronRight size={10} /> Click to expand
+      <div className="mt-2 flex items-center justify-between text-xs" style={{ color: 'hsl(var(--muted-fg))' }}>
+        <span className="flex items-center gap-1"><FiUsers size={10} /> {creatorCount} creators</span>
+        <span className="flex items-center gap-1"><FiChevronRight size={10} /> Expand</span>
       </div>
     </div>
   )
@@ -492,11 +499,8 @@ function LoadingPulse({ message }: { message: string }) {
 
 export default function Page() {
   const [report, setReport] = useState<TrendReport | null>(null)
-  const [exportResult, setExportResult] = useState<ExportResult | null>(null)
   const [scanning, setScanning] = useState(false)
-  const [exporting, setExporting] = useState(false)
   const [scanError, setScanError] = useState<string | null>(null)
-  const [exportError, setExportError] = useState<string | null>(null)
   const [expandedTrend, setExpandedTrend] = useState<number | null>(null)
   const [scheduleData, setScheduleData] = useState<Schedule | null>(null)
   const [scheduleLoading, setScheduleLoading] = useState(false)
@@ -513,7 +517,6 @@ export default function Page() {
   }, [])
 
   const displayReport = showSampleData && !report ? SAMPLE_REPORT : report
-  const displayExport = showSampleData && !exportResult ? SAMPLE_EXPORT : exportResult
 
   const appStatus: 'idle' | 'scanning' | 'complete' | 'error' = scanning ? 'scanning' : scanError ? 'error' : displayReport ? 'complete' : 'idle'
 
@@ -574,7 +577,6 @@ export default function Page() {
     setScanning(true)
     setScanError(null)
     setReport(null)
-    setExportResult(null)
     setScanProgress('Dispatching sub-agents...')
     setActiveAgentId(AGENT_IDS.coordinator)
 
@@ -599,37 +601,6 @@ export default function Page() {
       setScanError(err instanceof Error ? err.message : 'Unknown error occurred.')
     } finally {
       setScanning(false)
-      setActiveAgentId(null)
-    }
-  }
-
-  // ---- Export ----
-  const handleExport = async () => {
-    if (!displayReport) return
-    setExporting(true)
-    setExportError(null)
-    setExportResult(null)
-    setActiveAgentId(AGENT_IDS.sheetsExport)
-
-    try {
-      const exportMessage = `Export the following daily beauty trend intelligence report to Google Sheets. Format each trend as a row with columns: Date, Rank, Trend Name, Growth Score, Category, Source Signals, Key Creators, Core Products, Key Ingredients, Target Demographic, Strategic Insight. Here is the report data: ${JSON.stringify(displayReport)}`
-
-      const result = await callAIAgent(exportMessage, AGENT_IDS.sheetsExport)
-
-      if (result.success) {
-        const parsed = parseLLMJson(result?.response?.result)
-        if (parsed) {
-          setExportResult(parsed as ExportResult)
-        } else {
-          setExportError('Failed to parse export response.')
-        }
-      } else {
-        setExportError(result?.error || 'Export failed.')
-      }
-    } catch (err) {
-      setExportError(err instanceof Error ? err.message : 'Unknown error')
-    } finally {
-      setExporting(false)
       setActiveAgentId(null)
     }
   }
@@ -683,21 +654,12 @@ export default function Page() {
                 {scanning ? <FiRefreshCw size={16} className="animate-spin" /> : <FiPlay size={16} />}
                 {scanning ? 'Scanning...' : 'Run Trend Scan'}
               </button>
-              <button onClick={handleExport} disabled={exporting || !displayReport} className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed hover:opacity-90" style={{ background: 'hsl(var(--secondary))', color: 'hsl(var(--secondary-fg))', border: '1px solid hsl(var(--border))' }}>
-                {exporting ? <FiRefreshCw size={16} className="animate-spin" /> : <FiDownload size={16} />}
-                {exporting ? 'Exporting...' : 'Export to Sheets'}
-              </button>
               {scanProgress && scanning && (
                 <span className="text-xs font-medium animate-pulse" style={{ color: 'hsl(var(--accent))' }}>{scanProgress}</span>
               )}
               {scanError && (
                 <div className="flex items-center gap-2 text-sm" style={{ color: 'hsl(var(--destructive))' }}>
                   <FiAlertCircle size={14} /> {scanError}
-                </div>
-              )}
-              {exportError && (
-                <div className="flex items-center gap-2 text-sm" style={{ color: 'hsl(var(--destructive))' }}>
-                  <FiAlertCircle size={14} /> {exportError}
                 </div>
               )}
             </section>
@@ -741,50 +703,6 @@ export default function Page() {
                   <StatCard icon={<FiDroplet size={16} style={{ color: 'hsl(var(--accent))' }} />} label="Ingredients Tracked" value={ingredients.length} />
                   <StatCard icon={<FiBarChart2 size={16} style={{ color: 'hsl(var(--accent))' }} />} label="Categories" value={categories.length} />
                 </div>
-              </section>
-            )}
-
-            {/* ========== EXPORT STATUS ========== */}
-            {displayExport && (
-              <section className="rounded-lg p-4" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}>
-                <div className="flex items-center gap-3 mb-3">
-                  {displayExport?.export_status === 'success'
-                    ? <FiCheckCircle size={18} style={{ color: 'hsl(120 50% 45%)' }} />
-                    : <FiAlertCircle size={18} style={{ color: 'hsl(var(--destructive))' }} />}
-                  <h3 className="text-sm font-semibold" style={{ color: 'hsl(var(--fg))' }}>Export Status</h3>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
-                  <div>
-                    <p className="text-xs" style={{ color: 'hsl(var(--muted-fg))' }}>Sheet Name</p>
-                    <p className="text-sm font-medium" style={{ color: 'hsl(var(--fg))' }}>{displayExport?.sheet_name ?? 'N/A'}</p>
-                  </div>
-                  <div>
-                    <p className="text-xs" style={{ color: 'hsl(var(--muted-fg))' }}>Rows Written</p>
-                    <p className="text-sm font-medium" style={{ color: 'hsl(var(--fg))' }}>{displayExport?.rows_written ?? 0}</p>
-                  </div>
-                  <div>
-                    <p className="text-xs" style={{ color: 'hsl(var(--muted-fg))' }}>Export Date</p>
-                    <p className="text-sm font-medium" style={{ color: 'hsl(var(--fg))' }}>{displayExport?.export_date ?? 'N/A'}</p>
-                  </div>
-                </div>
-                {displayExport?.sheet_url && (
-                  <a href={displayExport.sheet_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm font-medium transition-opacity hover:opacity-80" style={{ color: 'hsl(var(--accent))' }}>
-                    <FiExternalLink size={14} /> Open Google Sheet
-                  </a>
-                )}
-                {Array.isArray(displayExport?.columns_exported) && displayExport.columns_exported.length > 0 && (
-                  <div className="mt-3">
-                    <p className="text-xs font-medium mb-1" style={{ color: 'hsl(var(--muted-fg))' }}>Columns Exported</p>
-                    <div className="flex flex-wrap gap-1">
-                      {displayExport.columns_exported.map((col, i) => (
-                        <span key={i} className="text-xs px-2 py-0.5 rounded" style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-fg))' }}>{col}</span>
-                      ))}
-                    </div>
-                  </div>
-                )}
-                {displayExport?.message && (
-                  <p className="text-xs mt-2" style={{ color: 'hsl(var(--muted-fg))' }}>{displayExport.message}</p>
-                )}
               </section>
             )}
 
@@ -984,13 +902,12 @@ export default function Page() {
               <h3 className="text-xs font-semibold uppercase tracking-wider mb-3" style={{ color: 'hsl(var(--muted-fg))' }}>
                 Agents Powering This Dashboard
               </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
                 {[
                   { id: AGENT_IDS.coordinator, name: 'Trend Intelligence Coordinator', desc: 'Orchestrates sub-agents and produces final report', icon: <FiTarget size={14} /> },
                   { id: AGENT_IDS.socialScanner, name: 'Social Trend Scanner', desc: 'Scans TikTok, Instagram, YouTube, Pinterest, Reddit', icon: <FiUsers size={14} /> },
                   { id: AGENT_IDS.ecommerceTracker, name: 'E-Commerce Trend Tracker', desc: 'Monitors Sephora, Ulta, Amazon product trends', icon: <FiShoppingBag size={14} /> },
                   { id: AGENT_IDS.searchAnalyzer, name: 'Search Trend Analyzer', desc: 'Analyzes Google Trends and search data', icon: <FiSearch size={14} /> },
-                  { id: AGENT_IDS.sheetsExport, name: 'Google Sheets Export', desc: 'Exports trend data to spreadsheets', icon: <FiDownload size={14} /> },
                 ].map((agent) => (
                   <div key={agent.id} className="rounded-md p-3 flex items-start gap-2" style={{ background: 'hsl(var(--secondary))', border: activeAgentId === agent.id ? '1px solid hsl(var(--accent))' : '1px solid hsl(var(--border))' }}>
                     <div className="mt-0.5" style={{ color: activeAgentId === agent.id ? 'hsl(var(--accent))' : 'hsl(var(--muted-fg))' }}>

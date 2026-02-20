@@ -48,13 +48,13 @@
                   "required": ["total_views", "total_likes", "total_shares"],
                   "additionalProperties": false
                 },
-                "growth_velocity_percent": { "type": "number" },
+                "growth_velocity": { "type": "string" },
                 "key_products": { "type": "array", "items": { "type": "string" } },
                 "key_ingredients": { "type": "array", "items": { "type": "string" } },
                 "content_format": { "type": "string" },
                 "target_demographic": { "type": "string" }
               },
-              "required": ["trend_name", "hashtags", "platforms", "key_creators", "engagement_metrics", "growth_velocity_percent", "key_products", "key_ingredients", "content_format", "target_demographic"],
+              "required": ["trend_name", "hashtags", "platforms", "key_creators", "engagement_metrics", "growth_velocity", "key_products", "key_ingredients", "content_format", "target_demographic"],
               "additionalProperties": false
             }
           }
